@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Every free-text input validates with `checkMessage` from `src/lib/safety.ts` before use. Why: one place enforces the no-contact-details rule.
+- Timer, step-away and room-phase rules live as pure functions in `src/lib/sprint.ts`, tested in `src/test/`. Why: session rules stay testable without rendering.
+- Demo people, rooms, circles and copy live in `src/lib/content.ts`. Why: swapping simulated data for real data touches one file.
+- Per-visitor progress goes through `useProgress` (`src/hooks/use-progress.tsx`), which reads device storage only after hydration. Why: avoids hydration mismatches and keeps storage swappable.
+- An active session replaces the dashboard in `src/routes/index.tsx` instead of living inside a tab. Why: switching tabs must not drop a running timer.
+- Feature components live in `src/components/coibaadah/`. Why: keeps shadcn primitives in `src/components/ui` untouched.
