@@ -173,13 +173,13 @@ export const CIRCLES: Circle[] = [
   {
     id: "seerah",
     topic: "Seerah Study Circle",
-    blurb: "Walk through a moment from the life of the Prophet ﷺ and what it asks of us today.",
+    blurb: "Walk through a moment from the life of the Prophet (peace be upon him) and what it asks of us today.",
     members: ["Khadija", "Yasmin", "Asma", "Hana"],
     snippetTitle: "Patience in Ta'if",
     snippet:
-      "When the people of Ta'if rejected the Prophet ﷺ and drove him out, he turned to Allah in dua rather than in anger. He complained only of his own weakness and asked for nothing but Allah's pleasure. Offered the chance to see the town punished, he chose hope instead—that their children might one day worship Allah. His hardest day became a lesson in mercy.",
+      "When the people of Ta'if rejected the Prophet (peace be upon him) and drove him out, he turned to Allah in dua rather than in anger. He complained only of his own weakness and asked for nothing but Allah's pleasure. Offered the chance to see the town punished, he chose hope instead—that their children might one day worship Allah. His hardest day became a lesson in mercy.",
     prompts: [
-      "What stands out to you about how the Prophet ﷺ responded to rejection?",
+      "What stands out to you about how the Prophet (peace be upon him) responded to rejection?",
       "Where in your own Ramadan are you being asked to choose mercy over frustration?",
       "What would it look like to make dua for someone who has hurt you this week?",
       "What is one small act of patience you can carry into tomorrow's fast?",
@@ -197,7 +197,7 @@ export const CIRCLES: Circle[] = [
     members: ["Bushra", "Salma", "Rania"],
     snippetTitle: "Small and consistent",
     snippet:
-      "The afternoon slump is not a failure of faith; it is a body that is fasting. The Prophet ﷺ taught that the most beloved deeds to Allah are those done consistently, even if they are small. A single page, a few quiet minutes of dhikr, or a short rest taken with the intention of worshipping better afterward all count. Meet your energy where it is, and let sincerity carry the rest.",
+      "The afternoon slump is not a failure of faith; it is a body that is fasting. The Prophet (peace be upon him) taught that the most beloved deeds to Allah are those done consistently, even if they are small. A single page, a few quiet minutes of dhikr, or a short rest taken with the intention of worshipping better afterward all count. Meet your energy where it is, and let sincerity carry the rest.",
     prompts: [
       "When does your energy dip most, and what usually happens to your worship then?",
       "What is one small act of worship that still feels doable when you are drained?",

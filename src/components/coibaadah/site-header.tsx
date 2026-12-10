@@ -27,7 +27,7 @@ function CrescentMark() {
 export function SiteHeader() {
   const { state } = useProgress();
   return (
-    <header className="sticky top-0 z-40 bg-primary text-primary-foreground shadow-md">
+    <header className="z-40 bg-primary lg:sticky lg:top-0 text-primary-foreground shadow-md">
       <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 lg:flex lg:gap-4">
         <Link to="/" className="flex min-w-0 items-center gap-2.5">
           <CrescentMark />
