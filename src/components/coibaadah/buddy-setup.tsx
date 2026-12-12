@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { Clock, MapPin, Pencil, Search } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { Clock, Lock, MapPin, Pencil, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,9 +8,12 @@ import { usePrayerCountdown } from "@/hooks/use-prayer-countdown";
 import { useProgress } from "@/hooks/use-progress";
 import {
   DURATIONS,
+  GENDERS,
+  GENDER_REQUIRED_HINT,
   GOALS,
   ROOM_PREFS,
   SEASON_TAGS,
+  roomAccess,
   type RoomPref,
 } from "@/lib/content";
 import { checkMessage } from "@/lib/safety";
@@ -67,7 +70,7 @@ function Chips<T extends string | number>({
 }
 
 export function BuddySetup({ onFind }: { onFind: (values: BuddySetupValues) => void }) {
-  const { state } = useProgress();
+  const { state, setProfile } = useProgress();
   const { profile } = state;
   const prayer = usePrayerCountdown();
   const [duration, setDuration] = useState<number>(30);
@@ -78,6 +81,12 @@ export function BuddySetup({ onFind }: { onFind: (values: BuddySetupValues) => v
   const [intention, setIntention] = useState("");
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (pref && !roomAccess(pref, profile.gender).allowed) {
+      setPref(null);
+    }
+  }, [pref, profile.gender]);
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!intention.trim()) {
@@ -86,6 +95,11 @@ export function BuddySetup({ onFind }: { onFind: (values: BuddySetupValues) => v
     }
     if (!pref) {
       setError("Choose a room preference for this session.");
+      return;
+    }
+    const access = roomAccess(pref, profile.gender);
+    if (!access.allowed) {
+      setError(access.reason);
       return;
     }
     const fields: [string, string][] = [
@@ -113,7 +127,44 @@ export function BuddySetup({ onFind }: { onFind: (values: BuddySetupValues) => v
       <form onSubmit={submit} className="mt-6 space-y-6">
         <Chips legend="Duration" options={DURATIONS} value={duration} onChange={setDuration} suffix=" min" />
         <Chips legend="Worship goal" options={GOALS} value={goal} onChange={setGoal} />
-        <Chips legend="Room preference (choose each session)" options={ROOM_PREFS} value={pref} onChange={setPref} />
+        <fieldset>
+          <legend className="text-sm font-semibold text-foreground">
+            Room preference (choose each session)
+          </legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {ROOM_PREFS.map((option) => {
+              const access = roomAccess(option, profile.gender);
+              const disabled = !access.allowed;
+              const disabledLabel = !access.allowed && profile.gender !== "" ? access.reason : option;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  disabled={disabled}
+                  title={disabled ? access.reason : undefined}
+                  aria-pressed={pref === option}
+                  onClick={() => {
+                    if (!disabled) setPref(option);
+                  }}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+                    disabled
+                      ? "cursor-not-allowed border-border bg-muted text-muted-foreground opacity-70"
+                      : pref === option
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-input bg-background text-foreground hover:bg-accent",
+                  )}
+                >
+                  {disabled ? <Lock className="size-3.5 shrink-0" aria-hidden /> : null}
+                  <span>{disabled ? disabledLabel : option}</span>
+                </button>
+              );
+            })}
+          </div>
+          {profile.gender === "" ? (
+            <p className="mt-2 text-xs text-muted-foreground">{GENDER_REQUIRED_HINT}</p>
+          ) : null}
+        </fieldset>
         <Chips legend="Current energy / season" options={SEASON_TAGS} value={tag} onChange={setTag} />
 
         <div className="space-y-2">
@@ -147,10 +198,33 @@ export function BuddySetup({ onFind }: { onFind: (values: BuddySetupValues) => v
               </button>
             </ProfileDialog>
           </div>
-          <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
+          <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
             <div className="min-w-0">
               <dt className="text-xs text-muted-foreground">First name</dt>
               <dd className="truncate font-medium">{profile.name || "Not added yet"}</dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="text-xs text-muted-foreground">Gender</dt>
+              <dd className="mt-1">
+                <div className="inline-flex gap-1.5" role="group" aria-label="Gender">
+                  {GENDERS.map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      aria-pressed={profile.gender === option}
+                      onClick={() => setProfile({ ...profile, gender: option })}
+                      className={cn(
+                        "rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+                        profile.gender === option
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-input bg-background text-foreground hover:bg-accent",
+                      )}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              </dd>
             </div>
             <div className="min-w-0">
               <dt className="text-xs text-muted-foreground">City / Town</dt>

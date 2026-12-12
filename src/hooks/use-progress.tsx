@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
+import type { ProfileGender } from "@/lib/content";
+
 export type ResumeSprint = {
   remainingSec: number;
   goal: string;
@@ -7,7 +9,7 @@ export type ResumeSprint = {
   tag: string;
 };
 // Room preference is never stored: it is chosen fresh before every session.
-export type Profile = { name: string; city: string; lifeStage: string };
+export type Profile = { name: string; city: string; lifeStage: string; gender: ProfileGender };
 
 type State = {
   date: string;
@@ -37,7 +39,7 @@ const INITIAL: State = {
   pledged: false,
   resume: null,
   favorites: [],
-  profile: { name: "", city: "", lifeStage: "" },
+  profile: { name: "", city: "", lifeStage: "", gender: "" },
 };
 
 function load(): State {
@@ -48,6 +50,8 @@ function load(): State {
     if (typeof parsed !== "object" || parsed === null) return { ...INITIAL, date: today };
     const stored = parsed as Partial<State> & { profile?: Partial<Record<keyof Profile, unknown>> };
     const text = (value: unknown) => (typeof value === "string" ? value : "");
+    const rawGender = stored.profile?.gender;
+    const gender: ProfileGender = rawGender === "Female" || rawGender === "Male" ? rawGender : "";
     const saved: State = {
       ...INITIAL,
       ...stored,
@@ -55,6 +59,7 @@ function load(): State {
         name: text(stored.profile?.name),
         city: text(stored.profile?.city),
         lifeStage: text(stored.profile?.lifeStage),
+        gender,
       },
     };
     // "Today" counters start fresh each day; the pledge, favorites and resume card stay.

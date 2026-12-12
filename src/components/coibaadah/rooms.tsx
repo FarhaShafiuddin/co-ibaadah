@@ -4,9 +4,10 @@ import { Lock, MessageCircle, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCountdown, useTimeouts } from "@/hooks/use-countdown";
 import { useProgress } from "@/hooks/use-progress";
-import { MAX_ROOM_SIZE, PULSES, ROOMS, type Room } from "@/lib/content";
+import { MAX_ROOM_SIZE, PULSES, ROOMS, roomAccess, type Room } from "@/lib/content";
 import { formatClock, roomPhase, summarizeStepAway, type RoomPhase, type StepAwaySummary } from "@/lib/sprint";
 
+import { ProfileDialog } from "./profile-dialog";
 import { BigTimer, ChatPanel, NiyyahHonored, Panel, SessionControls, Tag, type ChatMessage } from "./shared";
 
 const PHASE_LABEL: Record<RoomPhase, string> = {
@@ -20,6 +21,8 @@ function liveRemaining(room: Room, elapsed: number): number {
 }
 
 export function RoomsGrid({ onJoin }: { onJoin: (room: Room, remainingSec: number) => void }) {
+  const { state } = useProgress();
+  const gender = state.profile.gender;
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
     const start = Date.now();
@@ -32,6 +35,7 @@ export function RoomsGrid({ onJoin }: { onJoin: (room: Room, remainingSec: numbe
       {ROOMS.map((room) => {
         const remaining = liveRemaining(room, elapsed);
         const phase = roomPhase(room.totalSec, remaining);
+        const access = roomAccess(room.pref, gender);
         return (
           <article key={room.id} className="flex flex-col rounded-2xl bg-primary p-5 text-primary-foreground shadow-soft">
             <div className="flex flex-wrap items-center gap-2">
@@ -54,13 +58,41 @@ export function RoomsGrid({ onJoin }: { onJoin: (room: Room, remainingSec: numbe
                 </li>
               ))}
             </ul>
-            <Button
-              onClick={() => onJoin(room, remaining)}
-              aria-label={`Join Quiet Room: ${room.theme}`}
-              className="mt-5 self-start bg-gold text-gold-foreground hover:bg-gold/90"
-            >
-              Join Quiet Room
-            </Button>
+            {access.allowed ? (
+              <Button
+                onClick={() => onJoin(room, remaining)}
+                aria-label={`Join Quiet Room: ${room.theme}`}
+                className="mt-5 self-start bg-gold text-gold-foreground hover:bg-gold/90"
+              >
+                Join Quiet Room
+              </Button>
+            ) : (
+              <div className="mt-5 space-y-2">
+                <Button
+                  type="button"
+                  disabled
+                  title={access.reason}
+                  aria-label={`${room.theme}: ${access.reason}`}
+                  className="self-start bg-teal-soft text-primary-foreground/80 disabled:opacity-75"
+                >
+                  <Lock className="size-3.5" aria-hidden />
+                  {gender === "" ? "Join Quiet Room" : access.reason}
+                </Button>
+                {gender === "" ? (
+                  <p className="text-xs text-primary-foreground/80">
+                    {access.reason}{" "}
+                    <ProfileDialog>
+                      <button
+                        type="button"
+                        className="font-semibold text-gold underline underline-offset-4 hover:text-gold/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold"
+                      >
+                        Edit Profile
+                      </button>
+                    </ProfileDialog>
+                  </p>
+                ) : null}
+              </div>
+            )}
           </article>
         );
       })}

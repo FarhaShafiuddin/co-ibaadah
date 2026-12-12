@@ -13,9 +13,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useProgress, type Profile } from "@/hooks/use-progress";
-import { LIFE_STAGES } from "@/lib/content";
+import { GENDERS, LIFE_STAGES } from "@/lib/content";
 import { LOCATION_PLACEHOLDER } from "@/lib/prayer";
 import { checkMessage } from "@/lib/safety";
+import { cn } from "@/lib/utils";
 
 /** Edit Profile: wraps whatever button opens it. */
 export function ProfileDialog({ children }: { children: ReactNode }) {
@@ -45,7 +46,12 @@ export function ProfileDialog({ children }: { children: ReactNode }) {
         return;
       }
     }
-    setProfile({ name: draft.name.trim(), city: draft.city.trim(), lifeStage: draft.lifeStage });
+    setProfile({
+      name: draft.name.trim(),
+      city: draft.city.trim(),
+      lifeStage: draft.lifeStage,
+      gender: draft.gender,
+    });
     setOpen(false);
   };
 
@@ -70,6 +76,30 @@ export function ProfileDialog({ children }: { children: ReactNode }) {
               onChange={(e) => setDraft({ ...draft, name: e.target.value })}
             />
           </div>
+          <fieldset className="space-y-1.5">
+            <legend className="text-sm font-medium leading-none">Gender</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {GENDERS.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={draft.gender === option}
+                  onClick={() => setDraft({ ...draft, gender: option })}
+                  className={cn(
+                    "h-9 rounded-md border px-3 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+                    draft.gender === option
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-input bg-background text-foreground hover:bg-accent",
+                  )}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Used to keep Sisters Only and Brothers Only rooms safe.
+            </p>
+          </fieldset>
           <div className="space-y-1.5">
             <Label htmlFor="profile-city">City / Town</Label>
             <Input

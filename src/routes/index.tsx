@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { PlayCircle, ShieldCheck } from "lucide-react";
+import { Lock, PlayCircle, ShieldCheck } from "lucide-react";
 import { z } from "zod";
 
 import { BuddySession, type BuddySessionData } from "@/components/coibaadah/buddy-session";
@@ -19,7 +19,15 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useProgress } from "@/hooks/use-progress";
-import { ROOM_PREFS, matchBuddy, type Circle, type Room, type RoomPref } from "@/lib/content";
+import {
+  GENDER_REQUIRED_HINT,
+  ROOM_PREFS,
+  matchBuddy,
+  roomAccess,
+  type Circle,
+  type Room,
+  type RoomPref,
+} from "@/lib/content";
 
 const TABS = ["buddy", "rooms", "circles"] as const;
 type TabId = (typeof TABS)[number];
@@ -66,7 +74,8 @@ function Index() {
   // The adab pledge is required once, before the very first sprint, room or circle.
   const begin = (next: Session) => (state.pledged ? start(next) : setPending(next));
 
-  const findBuddy = (setup: BuddySetupValues) =>
+  const findBuddy = (setup: BuddySetupValues) => {
+    if (!roomAccess(setup.pref, state.profile.gender).allowed) return;
     begin({
       kind: "buddy",
       id: Date.now(),
@@ -77,10 +86,12 @@ function Index() {
         resumed: false,
       },
     });
+  };
 
   const resume = state.resume;
   // Room preference is never remembered, so resuming asks for it again.
   const resumeSprint = (pref: RoomPref) => {
+    if (!roomAccess(pref, state.profile.gender).allowed) return;
     setChoosingRoom(false);
     if (!resume) return;
     begin({
@@ -200,7 +211,10 @@ function Index() {
               </TabsContent>
               <TabsContent value="rooms" className="mt-5">
                 <RoomsGrid
-                  onJoin={(room, startSec) => begin({ kind: "room", id: Date.now(), room, startSec })}
+                  onJoin={(room, startSec) => {
+                    if (!roomAccess(room.pref, state.profile.gender).allowed) return;
+                    begin({ kind: "room", id: Date.now(), room, startSec });
+                  }}
                 />
               </TabsContent>
               <TabsContent value="circles" className="mt-5">
@@ -221,11 +235,28 @@ function Index() {
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-2">
-            {ROOM_PREFS.map((pref) => (
-              <Button key={pref} variant="outline" size="lg" onClick={() => resumeSprint(pref)}>
-                {pref}
-              </Button>
-            ))}
+            {ROOM_PREFS.map((pref) => {
+              const access = roomAccess(pref, state.profile.gender);
+              const disabled = !access.allowed;
+              const label =
+                !access.allowed && state.profile.gender !== "" ? access.reason : pref;
+              return (
+                <Button
+                  key={pref}
+                  variant="outline"
+                  size="lg"
+                  disabled={disabled}
+                  title={disabled ? access.reason : undefined}
+                  onClick={() => resumeSprint(pref)}
+                >
+                  {disabled ? <Lock className="size-4" aria-hidden /> : null}
+                  {label}
+                </Button>
+              );
+            })}
+            {state.profile.gender === "" ? (
+              <p className="pt-1 text-xs text-muted-foreground">{GENDER_REQUIRED_HINT}</p>
+            ) : null}
           </div>
         </DialogContent>
       </Dialog>

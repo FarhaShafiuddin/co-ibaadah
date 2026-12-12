@@ -7,6 +7,27 @@ export const GOALS = [
 ] as const;
 export const ROOM_PREFS = ["Sisters Only", "Brothers Only", "General Community"] as const;
 export type RoomPref = (typeof ROOM_PREFS)[number];
+export const GENDERS = ["Female", "Male"] as const;
+export type Gender = (typeof GENDERS)[number];
+export type ProfileGender = Gender | "";
+
+export const GENDER_REQUIRED_HINT = "Select Female or Male in Profile to join gender-specific rooms";
+
+export type RoomAccess =
+  | { allowed: true }
+  | { allowed: false; reason: string };
+
+export function roomAccess(pref: RoomPref, gender: ProfileGender): RoomAccess {
+  if (pref === "General Community") return { allowed: true };
+  if (gender === "") return { allowed: false, reason: GENDER_REQUIRED_HINT };
+  if (pref === "Sisters Only" && gender === "Male") {
+    return { allowed: false, reason: "Sisters Only room" };
+  }
+  if (pref === "Brothers Only" && gender === "Female") {
+    return { allowed: false, reason: "Brothers Only room" };
+  }
+  return { allowed: true };
+}
 export const SEASON_TAGS = [
   "Running on low energy",
   "Busy Parent",
