@@ -126,4 +126,46 @@ describe("gender-based room-entry safety", () => {
       screen.getByRole("button", { name: "After-Taraweeh Dua & Istighfar: Brothers Only room" }),
     ).toBeDisabled();
   });
+
+  it("shows the first-time profile callout bubble and highlight until dismissed or profile is saved", () => {
+    const onFind = vi.fn();
+    const { unmount } = renderWithProviders(<BuddySetup onFind={onFind} />);
+
+    const profileCard = screen.getByLabelText("Your Human Profile Card");
+    expect(
+      screen.getByText("Start here: Set up your profile, then choose a session below."),
+    ).toBeInTheDocument();
+    expect(profileCard.className).toContain("ring-2");
+    expect(profileCard.className).toContain("ring-[#D4AF37]/70");
+
+    // Dismissing via "Got it" hides the bubble, removes the ring, and persists in localStorage.
+    fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+    expect(
+      screen.queryByText("Start here: Set up your profile, then choose a session below."),
+    ).not.toBeInTheDocument();
+    expect(profileCard.className).not.toContain("ring-[#D4AF37]/70");
+    const stored = JSON.parse(window.localStorage.getItem("coibaadah:v1") ?? "{}");
+    expect(stored.onboardingDismissed).toBe(true);
+    unmount();
+
+    // Subsequent visits stay dismissed.
+    renderWithProviders(<BuddySetup onFind={onFind} />);
+    expect(
+      screen.queryByText("Start here: Set up your profile, then choose a session below."),
+    ).not.toBeInTheDocument();
+  });
+
+  it("auto-dismisses the first-time profile callout once the user saves profile info", () => {
+    const onFind = vi.fn();
+    renderWithProviders(<BuddySetup onFind={onFind} />);
+
+    expect(
+      screen.getByText("Start here: Set up your profile, then choose a session below."),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Female" }));
+    expect(
+      screen.queryByText("Start here: Set up your profile, then choose a session below."),
+    ).not.toBeInTheDocument();
+  });
 });

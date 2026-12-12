@@ -70,9 +70,13 @@ function Chips<T extends string | number>({
 }
 
 export function BuddySetup({ onFind }: { onFind: (values: BuddySetupValues) => void }) {
-  const { state, setProfile } = useProgress();
+  const { state, ready, setProfile, dismissOnboarding } = useProgress();
   const { profile } = state;
   const prayer = usePrayerCountdown();
+  const hasSavedProfile = Boolean(
+    profile.name.trim() || profile.city.trim() || profile.lifeStage.trim() || profile.gender !== "",
+  );
+  const showProfileCallout = ready && !state.onboardingDismissed && !hasSavedProfile;
   const [duration, setDuration] = useState<number>(30);
   const [goal, setGoal] = useState<string>(GOALS[0]);
   // Never pre-selected or remembered: the room is an intentional choice every session.
@@ -181,7 +185,35 @@ export function BuddySetup({ onFind }: { onFind: (values: BuddySetupValues) => v
           />
         </div>
 
-        <section aria-label="Your Human Profile Card" className="rounded-xl bg-muted p-4">
+        <section
+          aria-label="Your Human Profile Card"
+          className={cn(
+            "relative rounded-xl bg-muted p-4 motion-safe:transition-shadow",
+            showProfileCallout && "ring-2 ring-[#D4AF37]/70",
+          )}
+        >
+          {showProfileCallout ? (
+            <div
+              role="note"
+              aria-label="Getting started"
+              className="absolute inset-x-0 top-full z-10 mt-2.5 flex items-center justify-between gap-2.5 rounded-xl border border-[#D4AF37]/60 bg-primary px-3 py-2 text-xs text-primary-foreground shadow-md motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-300 motion-reduce:animate-none sm:inset-x-auto sm:right-3 sm:mt-3 sm:max-w-md"
+            >
+              <span
+                aria-hidden
+                className="pointer-events-none absolute -top-1.5 right-6 size-3 rotate-45 border-l border-t border-[#D4AF37]/60 bg-primary"
+              />
+              <span className="leading-snug">
+                Start here: Set up your profile, then choose a session below.
+              </span>
+              <button
+                type="button"
+                onClick={dismissOnboarding}
+                className="shrink-0 rounded-md border border-gold/60 bg-gold/15 px-2 py-0.5 text-[11px] font-semibold text-gold transition-colors hover:bg-gold hover:text-gold-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold motion-reduce:transition-none"
+              >
+                Got it
+              </button>
+            </div>
+          ) : null}
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
             <div className="min-w-0">
               <p className="text-sm font-semibold">Your Human Profile Card</p>

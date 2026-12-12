@@ -16,6 +16,7 @@ type State = {
   minutes: number;
   honored: number;
   pledged: boolean;
+  onboardingDismissed: boolean;
   resume: ResumeSprint | null;
   favorites: string[];
   profile: Profile;
@@ -23,9 +24,11 @@ type State = {
 
 type ProgressContext = {
   state: State;
+  ready: boolean;
   addMinutes: (minutes: number) => void;
   honorIntention: () => void;
   setPledged: () => void;
+  dismissOnboarding: () => void;
   setResume: (resume: ResumeSprint | null) => void;
   toggleFavorite: (id: string) => void;
   setProfile: (profile: Profile) => void;
@@ -37,6 +40,7 @@ const INITIAL: State = {
   minutes: 0,
   honored: 0,
   pledged: false,
+  onboardingDismissed: false,
   resume: null,
   favorites: [],
   profile: { name: "", city: "", lifeStage: "", gender: "" },
@@ -93,10 +97,12 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const value = useMemo<ProgressContext>(
     () => ({
       state,
+      ready,
       addMinutes: (minutes) =>
         setState((s) => ({ ...s, minutes: s.minutes + Math.max(0, Math.round(minutes)) })),
       honorIntention: () => setState((s) => ({ ...s, honored: s.honored + 1 })),
       setPledged: () => setState((s) => ({ ...s, pledged: true })),
+      dismissOnboarding: () => setState((s) => ({ ...s, onboardingDismissed: true })),
       setResume: (resume) => setState((s) => ({ ...s, resume })),
       toggleFavorite: (id) =>
         setState((s) => ({
@@ -105,9 +111,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
             ? s.favorites.filter((f) => f !== id)
             : [...s.favorites, id],
         })),
-      setProfile: (profile) => setState((s) => ({ ...s, profile })),
+      setProfile: (profile) => setState((s) => ({ ...s, profile, onboardingDismissed: true })),
     }),
-    [state],
+    [state, ready],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
