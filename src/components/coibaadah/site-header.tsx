@@ -30,7 +30,7 @@ function CrescentMark() {
 }
 
 export function SiteHeader({ inSession }: { inSession: boolean }) {
-  const { state, ready } = useProgress();
+  const { state, ready, dismissOnboarding } = useProgress();
   const prayer = usePrayerCountdown();
   const hasSavedProfile = Boolean(
     state.profile.name.trim() ||
@@ -38,9 +38,9 @@ export function SiteHeader({ inSession }: { inSession: boolean }) {
       state.profile.lifeStage.trim() ||
       state.profile.gender !== "",
   );
-  const highlightProfile = ready && !state.onboardingDismissed && !hasSavedProfile;
+  const showProfileCallout = !inSession && ready && !state.onboardingDismissed && !hasSavedProfile;
   return (
-    <header className="z-40 bg-primary lg:sticky lg:top-0 text-primary-foreground shadow-md">
+    <header className="relative z-40 overflow-visible bg-primary text-primary-foreground shadow-md lg:sticky lg:top-0">
       <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 px-4 py-3 lg:flex lg:gap-4">
         <Link to="/" className="flex min-w-0 items-center gap-2.5 lg:shrink-0">
           <CrescentMark />
@@ -122,19 +122,43 @@ export function SiteHeader({ inSession }: { inSession: boolean }) {
               {state.minutes} min · {state.honored} {state.honored === 1 ? "intention" : "intentions"} honored
             </span>
           </p>
-          <ProfileDialog>
-            <button
-              type="button"
-              className={cn(
-                "inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs underline-offset-4 hover:text-gold hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold",
-                highlightProfile
-                  ? "bg-gold/15 font-medium text-gold ring-1 ring-[#D4AF37]/80"
-                  : "text-primary-foreground/80",
-              )}
-            >
-              <Pencil className="size-3 shrink-0" aria-hidden /> Edit Profile
-            </button>
-          </ProfileDialog>
+          <div className="relative overflow-visible">
+            <ProfileDialog>
+              <button
+                type="button"
+                className={cn(
+                  "inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs underline-offset-4 hover:text-gold hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold",
+                  showProfileCallout
+                    ? "bg-gold/15 font-medium text-gold ring-1 ring-[#D4AF37]/80"
+                    : "text-primary-foreground/80",
+                )}
+              >
+                <Pencil className="size-3 shrink-0" aria-hidden /> Profile
+              </button>
+            </ProfileDialog>
+            {showProfileCallout ? (
+              <div
+                role="note"
+                aria-label="Getting started"
+                className="absolute left-0 top-full z-50 mt-2 flex w-[min(21rem,calc(100vw-2rem))] items-center justify-between gap-2.5 rounded-xl border border-[#D4AF37] bg-primary px-3 py-1.5 text-xs text-primary-foreground shadow-lg motion-safe:transition-opacity motion-safe:duration-200 motion-reduce:transition-none sm:w-max sm:max-w-sm"
+              >
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute -top-1.5 left-5 size-3 rotate-45 border-l border-t border-[#D4AF37] bg-primary"
+                />
+                <span className="leading-snug">
+                  Start here: Set up your profile, then choose a session below.
+                </span>
+                <button
+                  type="button"
+                  onClick={dismissOnboarding}
+                  className="shrink-0 rounded-md border border-gold/70 bg-gold/15 px-2 py-0.5 text-[11px] font-semibold text-gold transition-colors hover:bg-gold hover:text-gold-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold motion-reduce:transition-none"
+                >
+                  Got it
+                </button>
+              </div>
+            ) : null}
+          </div>
         </div>
       </div>
     </header>

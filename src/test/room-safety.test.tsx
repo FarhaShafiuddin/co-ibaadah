@@ -4,8 +4,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BuddySetup } from "@/components/coibaadah/buddy-setup";
 import { RoomsGrid } from "@/components/coibaadah/rooms";
+import { SiteHeader } from "@/components/coibaadah/site-header";
 import { ProgressProvider } from "@/hooks/use-progress";
 import { GENDERS, GENDER_REQUIRED_HINT, matchBuddy, roomAccess } from "@/lib/content";
+
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    <a {...props}>{children}</a>
+  ),
+}));
 
 function renderWithProviders(ui: React.ReactNode) {
   const queryClient = new QueryClient({
@@ -127,11 +134,17 @@ describe("gender-based room-entry safety", () => {
     ).toBeDisabled();
   });
 
-  it("shows the first-time profile callout bubble and highlight until dismissed or profile is saved", () => {
+  it("shows the first-time Profile callout bubble in the top navbar and gold highlight on Profile Card until dismissed", () => {
     const onFind = vi.fn();
-    const { unmount } = renderWithProviders(<BuddySetup onFind={onFind} />);
+    const { unmount } = renderWithProviders(
+      <>
+        <SiteHeader inSession={false} />
+        <BuddySetup onFind={onFind} />
+      </>,
+    );
 
     const profileCard = screen.getByLabelText("Your Human Profile Card");
+    expect(screen.getByRole("button", { name: "Profile" })).toBeInTheDocument();
     expect(
       screen.getByText("Start here: Set up your profile, then choose a session below."),
     ).toBeInTheDocument();
@@ -149,7 +162,12 @@ describe("gender-based room-entry safety", () => {
     unmount();
 
     // Subsequent visits stay dismissed.
-    renderWithProviders(<BuddySetup onFind={onFind} />);
+    renderWithProviders(
+      <>
+        <SiteHeader inSession={false} />
+        <BuddySetup onFind={onFind} />
+      </>,
+    );
     expect(
       screen.queryByText("Start here: Set up your profile, then choose a session below."),
     ).not.toBeInTheDocument();
@@ -157,7 +175,12 @@ describe("gender-based room-entry safety", () => {
 
   it("auto-dismisses the first-time profile callout once the user saves profile info", () => {
     const onFind = vi.fn();
-    renderWithProviders(<BuddySetup onFind={onFind} />);
+    renderWithProviders(
+      <>
+        <SiteHeader inSession={false} />
+        <BuddySetup onFind={onFind} />
+      </>,
+    );
 
     expect(
       screen.getByText("Start here: Set up your profile, then choose a session below."),
