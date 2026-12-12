@@ -140,19 +140,19 @@ export function SiteHeader({ inSession }: { inSession: boolean }) {
               <div
                 role="note"
                 aria-label="Getting started"
-                className="absolute left-0 top-full z-50 mt-2 flex w-[min(21rem,calc(100vw-2rem))] items-center justify-between gap-2.5 rounded-xl border border-[#D4AF37] bg-primary px-3 py-1.5 text-xs text-primary-foreground shadow-lg motion-safe:transition-opacity motion-safe:duration-200 motion-reduce:transition-none sm:w-max sm:max-w-sm"
+                className="absolute left-0 top-full z-50 mt-2 flex w-[min(21rem,calc(100vw-2rem))] items-center justify-between gap-2.5 rounded-xl border border-[#D4AF37] bg-[#FAF7F2] px-3 py-1.5 text-xs text-[#1E293B] shadow-lg motion-safe:transition-opacity motion-safe:duration-200 motion-reduce:transition-none sm:w-max sm:max-w-sm"
               >
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute -top-1.5 left-5 size-3 rotate-45 border-l border-t border-[#D4AF37] bg-primary"
+                  className="pointer-events-none absolute -top-1.5 left-5 size-3 rotate-45 border-l border-t border-[#D4AF37] bg-[#FAF7F2]"
                 />
-                <span className="leading-snug">
+                <span className="font-medium leading-snug">
                   Start here: Set up your profile, then choose a session below.
                 </span>
                 <button
                   type="button"
                   onClick={dismissOnboarding}
-                  className="shrink-0 rounded-md border border-gold/70 bg-gold/15 px-2 py-0.5 text-[11px] font-semibold text-gold transition-colors hover:bg-gold hover:text-gold-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold motion-reduce:transition-none"
+                  className="shrink-0 rounded-md bg-[#0F3D3E] px-2.5 py-1 text-[11px] font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0F3D3E]/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#D4AF37] motion-reduce:transition-none"
                 >
                   Got it
                 </button>
