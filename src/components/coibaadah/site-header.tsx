@@ -16,6 +16,7 @@ import { usePrayerCountdown } from "@/hooks/use-prayer-countdown";
 import { useProgress } from "@/hooks/use-progress";
 import { ADAB_GUIDELINES } from "@/lib/content";
 import { strivingLabel } from "@/lib/sprint";
+import { cn } from "@/lib/utils";
 
 import { ProfileDialog } from "./profile-dialog";
 
@@ -29,8 +30,15 @@ function CrescentMark() {
 }
 
 export function SiteHeader({ inSession }: { inSession: boolean }) {
-  const { state } = useProgress();
+  const { state, ready } = useProgress();
   const prayer = usePrayerCountdown();
+  const hasSavedProfile = Boolean(
+    state.profile.name.trim() ||
+      state.profile.city.trim() ||
+      state.profile.lifeStage.trim() ||
+      state.profile.gender !== "",
+  );
+  const highlightProfile = ready && !state.onboardingDismissed && !hasSavedProfile;
   return (
     <header className="z-40 bg-primary lg:sticky lg:top-0 text-primary-foreground shadow-md">
       <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 px-4 py-3 lg:flex lg:gap-4">
@@ -117,7 +125,12 @@ export function SiteHeader({ inSession }: { inSession: boolean }) {
           <ProfileDialog>
             <button
               type="button"
-              className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs text-primary-foreground/80 underline-offset-4 hover:text-gold hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold"
+              className={cn(
+                "inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs underline-offset-4 hover:text-gold hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold",
+                highlightProfile
+                  ? "bg-gold/15 font-medium text-gold ring-1 ring-[#D4AF37]/80"
+                  : "text-primary-foreground/80",
+              )}
             >
               <Pencil className="size-3 shrink-0" aria-hidden /> Edit Profile
             </button>
