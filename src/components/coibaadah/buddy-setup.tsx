@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from "react";
-import { Search } from "lucide-react";
+import { Clock, MapPin, Pencil, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { usePrayerCountdown } from "@/hooks/use-prayer-countdown";
 import { useProgress } from "@/hooks/use-progress";
 import {
   DURATIONS,
   GOALS,
-  PRAYER_WINDOWS,
   ROOM_PREFS,
   SEASON_TAGS,
   type RoomPref,
@@ -16,6 +16,7 @@ import {
 import { checkMessage } from "@/lib/safety";
 import { cn } from "@/lib/utils";
 
+import { ProfileDialog } from "./profile-dialog";
 import { Panel } from "./shared";
 
 export type BuddySetupValues = {
@@ -35,7 +36,7 @@ function Chips<T extends string | number>({
 }: {
   legend: string;
   options: readonly T[];
-  value: T;
+  value: T | null;
   onChange: (value: T) => void;
   suffix?: string | undefined;
 }) {
@@ -66,11 +67,13 @@ function Chips<T extends string | number>({
 }
 
 export function BuddySetup({ onFind }: { onFind: (values: BuddySetupValues) => void }) {
-  const { state, setProfile } = useProgress();
+  const { state } = useProgress();
   const { profile } = state;
+  const prayer = usePrayerCountdown();
   const [duration, setDuration] = useState<number>(30);
   const [goal, setGoal] = useState<string>(GOALS[0]);
-  const [pref, setPref] = useState<RoomPref>(ROOM_PREFS[0]);
+  // Never pre-selected or remembered: the room is an intentional choice every session.
+  const [pref, setPref] = useState<RoomPref | null>(null);
   const [tag, setTag] = useState<string>(SEASON_TAGS[0]);
   const [intention, setIntention] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -81,10 +84,14 @@ export function BuddySetup({ onFind }: { onFind: (values: BuddySetupValues) => v
       setError("Add a short intention so your buddy knows what you're striving for.");
       return;
     }
+    if (!pref) {
+      setError("Choose a room preference for this session.");
+      return;
+    }
     const fields: [string, string][] = [
       ["Session intention", intention],
       ["First name", profile.name],
-      ["City", profile.city],
+      ["City / Town", profile.city],
     ];
     for (const [label, text] of fields) {
       const result = checkMessage(text, 120);
@@ -106,7 +113,7 @@ export function BuddySetup({ onFind }: { onFind: (values: BuddySetupValues) => v
       <form onSubmit={submit} className="mt-6 space-y-6">
         <Chips legend="Duration" options={DURATIONS} value={duration} onChange={setDuration} suffix=" min" />
         <Chips legend="Worship goal" options={GOALS} value={goal} onChange={setGoal} />
-        <Chips legend="Room preference" options={ROOM_PREFS} value={pref} onChange={setPref} />
+        <Chips legend="Room preference (choose each session)" options={ROOM_PREFS} value={pref} onChange={setPref} />
         <Chips legend="Current energy / season" options={SEASON_TAGS} value={tag} onChange={setTag} />
 
         <div className="space-y-2">
@@ -123,50 +130,61 @@ export function BuddySetup({ onFind }: { onFind: (values: BuddySetupValues) => v
           />
         </div>
 
-        <fieldset className="rounded-xl bg-muted p-4">
-          <legend className="sr-only">Your profile card</legend>
-          <p className="text-sm font-semibold">Your profile card</p>
-          <p className="text-xs text-muted-foreground">
-            Only your first name, city and prayer window are ever shown.
-          </p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="first-name">First name</Label>
-              <Input
-                id="first-name"
-                value={profile.name}
-                maxLength={24}
-                placeholder="First name"
-                onChange={(e) => setProfile({ ...profile, name: e.target.value })}
-                className="bg-background"
-              />
+        <section aria-label="Your Human Profile Card" className="rounded-xl bg-muted p-4">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold">Your Human Profile Card</p>
+              <p className="text-xs text-muted-foreground">
+                Saved on this device. Only your first name, city and life stage are ever shown.
+              </p>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="city">City</Label>
-              <Input
-                id="city"
-                value={profile.city}
-                maxLength={32}
-                placeholder="City"
-                onChange={(e) => setProfile({ ...profile, city: e.target.value })}
-                className="bg-background"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="prayer-window">Local prayer window</Label>
-              <select
-                id="prayer-window"
-                value={profile.window}
-                onChange={(e) => setProfile({ ...profile, window: e.target.value })}
-                className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+            <ProfileDialog>
+              <button
+                type="button"
+                className="inline-flex shrink-0 items-center gap-1 rounded-md text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {PRAYER_WINDOWS.map((w) => (
-                  <option key={w}>{w}</option>
-                ))}
-              </select>
-            </div>
+                <Pencil className="size-3" aria-hidden /> Edit Profile
+              </button>
+            </ProfileDialog>
           </div>
-        </fieldset>
+          <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
+            <div className="min-w-0">
+              <dt className="text-xs text-muted-foreground">First name</dt>
+              <dd className="truncate font-medium">{profile.name || "Not added yet"}</dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="text-xs text-muted-foreground">City / Town</dt>
+              <dd className="flex items-center gap-1 font-medium">
+                <MapPin className="size-3.5 shrink-0 text-gold-deep" aria-hidden />
+                <span className="truncate">{profile.city || "Not added yet"}</span>
+              </dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="text-xs text-muted-foreground">Life stage</dt>
+              <dd className="truncate font-medium">{profile.lifeStage || "Not added yet"}</dd>
+            </div>
+          </dl>
+          <div aria-live="polite" className="mt-3">
+            {prayer.status === "ready" ? (
+              <p className="inline-flex items-center gap-2 rounded-full bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground">
+                <Clock className="size-4 shrink-0 text-gold" aria-hidden />
+                <span className="tabular-nums">{prayer.text}</span>
+              </p>
+            ) : prayer.status === "loading" ? (
+              <p className="text-sm text-muted-foreground">{prayer.text}</p>
+            ) : (
+              <ProfileDialog>
+                <button
+                  type="button"
+                  className="flex w-full items-start gap-2 rounded-lg border border-dashed border-gold bg-background px-3 py-2 text-left text-sm font-medium text-foreground hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Clock className="mt-0.5 size-4 shrink-0 text-gold-deep" aria-hidden />
+                  <span>{prayer.text}</span>
+                </button>
+              </ProfileDialog>
+            )}
+          </div>
+        </section>
 
         {error ? (
           <p role="alert" className="rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-foreground">

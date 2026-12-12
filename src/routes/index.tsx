@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useProgress } from "@/hooks/use-progress";
-import { matchBuddy, type Circle, type Room } from "@/lib/content";
+import { ROOM_PREFS, matchBuddy, type Circle, type Room, type RoomPref } from "@/lib/content";
 
 const TABS = ["buddy", "rooms", "circles"] as const;
 type TabId = (typeof TABS)[number];
@@ -54,6 +54,7 @@ function Index() {
   const { state, setPledged, setResume } = useProgress();
   const [session, setSession] = useState<Session | null>(null);
   const [pending, setPending] = useState<Session | null>(null);
+  const [choosingRoom, setChoosingRoom] = useState(false);
 
   const tab: TabId = TABS.find((t) => t === search.tab) ?? "buddy";
 
@@ -78,7 +79,9 @@ function Index() {
     });
 
   const resume = state.resume;
-  const resumeSprint = () => {
+  // Room preference is never remembered, so resuming asks for it again.
+  const resumeSprint = (pref: RoomPref) => {
+    setChoosingRoom(false);
     if (!resume) return;
     begin({
       kind: "buddy",
@@ -87,11 +90,11 @@ function Index() {
         setup: {
           duration: Math.ceil(resume.remainingSec / 60),
           goal: resume.goal,
-          pref: resume.pref,
+          pref,
           tag: resume.tag,
           intention: resume.intention,
         },
-        buddy: matchBuddy(resume.pref, Date.now()),
+        buddy: matchBuddy(pref, Date.now()),
         startSec: resume.remainingSec,
         resumed: true,
       },
@@ -105,7 +108,7 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SiteHeader />
+      <SiteHeader inSession={session !== null} />
 
       <main className="mx-auto max-w-6xl px-4 pb-20 pt-6 sm:pt-8">
         {session ? (
@@ -159,7 +162,7 @@ function Index() {
                     {resume.goal} · “{resume.intention}”
                   </p>
                 </div>
-                <Button size="lg" onClick={resumeSprint} className="h-12 text-base">
+                <Button size="lg" onClick={() => setChoosingRoom(true)} className="h-12 text-base">
                   <PlayCircle aria-hidden /> Resume Remaining {Math.ceil(resume.remainingSec / 60)} Mins
                 </Button>
               </section>
@@ -207,6 +210,25 @@ function Index() {
           </>
         )}
       </main>
+
+      <Dialog open={choosingRoom} onOpenChange={setChoosingRoom}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="font-display text-2xl">Choose your room</DialogTitle>
+            <DialogDescription>
+              Pick who you'd like to strive alongside for your remaining{" "}
+              {resume ? Math.ceil(resume.remainingSec / 60) : 0} minutes.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-2">
+            {ROOM_PREFS.map((pref) => (
+              <Button key={pref} variant="outline" size="lg" onClick={() => resumeSprint(pref)}>
+                {pref}
+              </Button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={pending !== null} onOpenChange={(open) => (open ? undefined : setPending(null))}>
         <DialogContent>

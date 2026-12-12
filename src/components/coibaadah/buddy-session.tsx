@@ -4,6 +4,7 @@ import { Heart, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useCountdown, useTimeouts } from "@/hooks/use-countdown";
+import { usePrayerCountdown } from "@/hooks/use-prayer-countdown";
 import { useProgress } from "@/hooks/use-progress";
 import {
   BUDDY_DUA_REQUESTS,
@@ -38,6 +39,7 @@ export function BuddySession({ session, onExit }: { session: BuddySessionData; o
   const warmup = useCountdown(60, stage === "warmup");
   const timer = useCountdown(startSec, stage === "active");
   const later = useTimeouts();
+  const prayer = usePrayerCountdown();
 
   const [greeting, setGreeting] = useState<string | null>(null);
   const [buddyGreeting, setBuddyGreeting] = useState<string | null>(null);
@@ -53,8 +55,8 @@ export function BuddySession({ session, onExit }: { session: BuddySessionData; o
 
   const me: Person = {
     name: state.profile.name.trim() || "You",
-    city: state.profile.city.trim() || "Your city",
-    window: state.profile.window,
+    city: state.profile.city.trim() || "Location not set",
+    window: prayer.status === "ready" || prayer.status === "empty" ? prayer.text : prayer.short,
     tag: setup.tag,
   };
   const theirIntention = buddyIntention(setup.goal);
@@ -121,7 +123,6 @@ export function BuddySession({ session, onExit }: { session: BuddySessionData; o
             remainingSec: result.remainingSec,
             goal: setup.goal,
             intention: setup.intention,
-            pref: setup.pref,
             tag: setup.tag,
           }
         : null,
@@ -167,7 +168,7 @@ export function BuddySession({ session, onExit }: { session: BuddySessionData; o
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <ProfileCard person={me} intention={setup.intention} you />
+          <ProfileCard person={me} intention={setup.intention} lifeStage={state.profile.lifeStage} you />
           <ProfileCard person={buddy} intention={theirIntention} />
         </div>
 

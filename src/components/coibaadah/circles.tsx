@@ -97,7 +97,6 @@ export function CircleSession({ circle, onExit }: { circle: Circle; onExit: () =
             remainingSec: result.remainingSec,
             goal: circle.topic,
             intention: circle.topic,
-            pref: "General Community",
             tag: "Stepped away from a circle",
           }
         : null,

@@ -14,13 +14,12 @@ export const SEASON_TAGS = [
   "First Ramadan",
   "Working full-time",
 ] as const;
-export const PRAYER_WINDOWS = [
-  "45 mins before Fajr",
-  "Just after Fajr",
-  "Before Dhuhr",
-  "After Asr",
-  "20 mins before Maghrib",
-  "After Isha & Taraweeh",
+export const LIFE_STAGES = [
+  "Student",
+  "Busy Parent",
+  "New Muslim / First Ramadan",
+  "Remote Worker",
+  "Night Owl",
 ] as const;
 
 export type Person = { name: string; city: string; window: string; tag: string };

@@ -21,6 +21,11 @@ export function summarizeStepAway(startSec: number, remainingSec: number): StepA
   };
 }
 
+/** Honest top-bar counter: the visitor alone, or two once they are in a shared session. */
+export function strivingLabel(inSession: boolean): string {
+  return inSession ? "2 striving together" : "1 striving now (Open Demo)";
+}
+
 export type RoomPhase = "check-in" | "silent" | "closing";
 export const CHAT_WINDOW_SEC = 120;
 

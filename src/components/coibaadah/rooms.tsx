@@ -142,7 +142,6 @@ export function RoomSession({
             remainingSec: result.remainingSec,
             goal: room.theme,
             intention: room.theme,
-            pref: room.pref,
             tag: "Stepped away from a quiet room",
           }
         : null,

@@ -37,3 +37,5 @@ use the editor.
 - Per-visitor progress goes through `useProgress` (`src/hooks/use-progress.tsx`), which reads device storage only after hydration. Why: avoids hydration mismatches and keeps storage swappable.
 - An active session replaces the dashboard in `src/routes/index.tsx` instead of living inside a tab. Why: switching tabs must not drop a running timer.
 - Feature components live in `src/components/coibaadah/`. Why: keeps shadcn primitives in `src/components/ui` untouched.
+- Prayer-time maths and the Aladhan call live in `src/lib/prayer.ts`; components read them only through `usePrayerCountdown`. Why: one cached request per location, and the countdown rules stay testable.
+- Room preference is session state only, never written by `useProgress`. Why: the owner wants it chosen fresh before every session.

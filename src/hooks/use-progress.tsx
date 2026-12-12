@@ -1,15 +1,13 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
-import { PRAYER_WINDOWS, type RoomPref } from "@/lib/content";
-
 export type ResumeSprint = {
   remainingSec: number;
   goal: string;
   intention: string;
-  pref: RoomPref;
   tag: string;
 };
-export type Profile = { name: string; city: string; window: string };
+// Room preference is never stored: it is chosen fresh before every session.
+export type Profile = { name: string; city: string; lifeStage: string };
 
 type State = {
   date: string;
@@ -39,7 +37,7 @@ const INITIAL: State = {
   pledged: false,
   resume: null,
   favorites: [],
-  profile: { name: "", city: "", window: PRAYER_WINDOWS[4] },
+  profile: { name: "", city: "", lifeStage: "" },
 };
 
 function load(): State {
@@ -48,7 +46,17 @@ function load(): State {
     const raw = window.localStorage.getItem(KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : null;
     if (typeof parsed !== "object" || parsed === null) return { ...INITIAL, date: today };
-    const saved = { ...INITIAL, ...(parsed as Partial<State>) };
+    const stored = parsed as Partial<State> & { profile?: Partial<Record<keyof Profile, unknown>> };
+    const text = (value: unknown) => (typeof value === "string" ? value : "");
+    const saved: State = {
+      ...INITIAL,
+      ...stored,
+      profile: {
+        name: text(stored.profile?.name),
+        city: text(stored.profile?.city),
+        lifeStage: text(stored.profile?.lifeStage),
+      },
+    };
     // "Today" counters start fresh each day; the pledge, favorites and resume card stay.
     return saved.date === today ? saved : { ...saved, date: today, minutes: 0, honored: 0 };
   } catch {

@@ -67,10 +67,12 @@ export function BigTimer({
 export function ProfileCard({
   person,
   intention,
+  lifeStage,
   you,
 }: {
   person: Person;
   intention: string;
+  lifeStage?: string | undefined;
   you?: boolean | undefined;
 }) {
   return (
@@ -92,6 +94,9 @@ export function ProfileCard({
         <span className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-2.5 py-1">
           <Clock className="size-3" aria-hidden /> {person.window}
         </span>
+        {lifeStage && lifeStage !== person.tag ? (
+          <span className="rounded-full bg-teal-soft px-2.5 py-1">{lifeStage}</span>
+        ) : null}
         <span className="rounded-full bg-teal-soft px-2.5 py-1">{person.tag}</span>
       </div>
       <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-gold">Intention</p>

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ScrollText } from "lucide-react";
+import { Clock, Pencil, ScrollText } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -12,8 +12,12 @@ import {
   DialogTrigger,
   DialogClose,
 } from "@/components/ui/dialog";
+import { usePrayerCountdown } from "@/hooks/use-prayer-countdown";
 import { useProgress } from "@/hooks/use-progress";
 import { ADAB_GUIDELINES } from "@/lib/content";
+import { strivingLabel } from "@/lib/sprint";
+
+import { ProfileDialog } from "./profile-dialog";
 
 function CrescentMark() {
   return (
@@ -24,8 +28,9 @@ function CrescentMark() {
   );
 }
 
-export function SiteHeader() {
+export function SiteHeader({ inSession }: { inSession: boolean }) {
   const { state } = useProgress();
+  const prayer = usePrayerCountdown();
   return (
     <header className="z-40 bg-primary lg:sticky lg:top-0 text-primary-foreground shadow-md">
       <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 lg:flex lg:gap-4">
@@ -74,13 +79,32 @@ export function SiteHeader() {
         </div>
 
         <div className="col-span-2 flex flex-wrap items-center gap-2 lg:ml-auto">
-          <p className="inline-flex items-center gap-2 rounded-full bg-teal-soft px-3 py-1 text-xs font-medium">
+          <p
+            aria-live="polite"
+            className="inline-flex items-center gap-2 rounded-full bg-teal-soft px-3 py-1 text-xs font-medium"
+          >
             <span className="relative flex size-2">
               <span className="soft-ping absolute inline-flex size-full rounded-full bg-gold" />
               <span className="relative inline-flex size-2 rounded-full bg-gold" />
             </span>
-            148 Muslims striving together right now
+            {strivingLabel(inSession)}
           </p>
+          {prayer.status === "ready" || prayer.status === "loading" ? (
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-teal-soft px-3 py-1 text-xs font-medium">
+              <Clock className="size-3.5 shrink-0 text-gold" aria-hidden />
+              <span className="tabular-nums">{prayer.short}</span>
+            </p>
+          ) : (
+            <ProfileDialog>
+              <button
+                type="button"
+                className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-gold/70 px-3 py-1 text-left text-xs font-medium hover:bg-teal-soft focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold"
+              >
+                <Clock className="size-3.5 shrink-0 text-gold" aria-hidden />
+                {prayer.short}
+              </button>
+            </ProfileDialog>
+          )}
           <p
             aria-label="My Niyyah & Progress"
             className="inline-flex items-center gap-2 rounded-full border border-gold/50 px-3 py-1 text-xs"
@@ -90,6 +114,14 @@ export function SiteHeader() {
               {state.minutes} min · {state.honored} {state.honored === 1 ? "intention" : "intentions"} honored
             </span>
           </p>
+          <ProfileDialog>
+            <button
+              type="button"
+              className="inline-flex items-center gap-1 rounded-md text-xs text-primary-foreground/75 underline-offset-4 hover:text-gold hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold"
+            >
+              <Pencil className="size-3" aria-hidden /> Edit Profile
+            </button>
+          </ProfileDialog>
         </div>
       </div>
     </header>

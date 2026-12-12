@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatClock, roomPhase, summarizeStepAway } from "@/lib/sprint";
+import { formatClock, roomPhase, strivingLabel, summarizeStepAway } from "@/lib/sprint";
 
 describe("step away / save progress", () => {
   it("logs the minutes actually completed and saves the rest to resume", () => {
@@ -28,5 +28,12 @@ describe("countdown display", () => {
     expect(formatClock(15 * 60)).toBe("15:00");
     expect(formatClock(65)).toBe("01:05");
     expect(formatClock(0)).toBe("00:00");
+  });
+});
+
+describe("top bar counter", () => {
+  it("counts only the visitor until they enter a shared session", () => {
+    expect(strivingLabel(false)).toBe("1 striving now (Open Demo)");
+    expect(strivingLabel(true)).toBe("2 striving together");
   });
 });
