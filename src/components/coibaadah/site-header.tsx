@@ -33,15 +33,15 @@ export function SiteHeader({ inSession }: { inSession: boolean }) {
   const prayer = usePrayerCountdown();
   return (
     <header className="z-40 bg-primary lg:sticky lg:top-0 text-primary-foreground shadow-md">
-      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 lg:flex lg:gap-4">
-        <Link to="/" className="flex min-w-0 items-center gap-2.5">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 px-4 py-3 lg:flex lg:gap-4">
+        <Link to="/" className="flex min-w-0 items-center gap-2.5 lg:shrink-0">
           <CrescentMark />
-          <span className="truncate font-display text-xl font-semibold tracking-tight">
+          <span className="truncate whitespace-nowrap font-display text-xl font-semibold tracking-tight">
             Co<span className="text-gold">+</span>Ibaadah
           </span>
         </Link>
 
-        <div className="lg:order-last">
+        <div className="shrink-0 lg:order-last">
           <Dialog>
             <DialogTrigger asChild>
               <Button
@@ -78,19 +78,19 @@ export function SiteHeader({ inSession }: { inSession: boolean }) {
           </Dialog>
         </div>
 
-        <div className="col-span-2 flex flex-wrap items-center gap-2 lg:ml-auto">
+        <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-2 lg:ml-auto">
           <p
             aria-live="polite"
-            className="inline-flex items-center gap-2 rounded-full bg-teal-soft px-3 py-1 text-xs font-medium"
+            className="inline-flex max-w-full items-center gap-2 rounded-full bg-teal-soft px-3 py-1 text-xs font-medium"
           >
-            <span className="relative flex size-2">
+            <span className="relative flex size-2 shrink-0">
               <span className="soft-ping absolute inline-flex size-full rounded-full bg-gold" />
               <span className="relative inline-flex size-2 rounded-full bg-gold" />
             </span>
-            {strivingLabel(inSession)}
+            <span>{strivingLabel(inSession)}</span>
           </p>
           {prayer.status === "ready" || prayer.status === "loading" ? (
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-teal-soft px-3 py-1 text-xs font-medium">
+            <p className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-teal-soft px-3 py-1 text-xs font-medium">
               <Clock className="size-3.5 shrink-0 text-gold" aria-hidden />
               <span className="tabular-nums">{prayer.short}</span>
             </p>
@@ -98,16 +98,16 @@ export function SiteHeader({ inSession }: { inSession: boolean }) {
             <ProfileDialog>
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-gold/70 px-3 py-1 text-left text-xs font-medium hover:bg-teal-soft focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold"
+                className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-dashed border-gold/70 px-3 py-1 text-left text-xs font-medium hover:bg-teal-soft focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold"
               >
                 <Clock className="size-3.5 shrink-0 text-gold" aria-hidden />
-                {prayer.short}
+                <span className="min-w-0 break-words">{prayer.short}</span>
               </button>
             </ProfileDialog>
           )}
           <p
             aria-label="My Niyyah & Progress"
-            className="inline-flex items-center gap-2 rounded-full border border-gold/50 px-3 py-1 text-xs"
+            className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-full border border-gold/50 px-3 py-1 text-xs"
           >
             <span className="font-semibold text-gold">My Niyyah & Progress</span>
             <span className="tabular-nums">
@@ -117,9 +117,9 @@ export function SiteHeader({ inSession }: { inSession: boolean }) {
           <ProfileDialog>
             <button
               type="button"
-              className="inline-flex items-center gap-1 rounded-md text-xs text-primary-foreground/75 underline-offset-4 hover:text-gold hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold"
+              className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs text-primary-foreground/80 underline-offset-4 hover:text-gold hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold"
             >
-              <Pencil className="size-3" aria-hidden /> Edit Profile
+              <Pencil className="size-3 shrink-0" aria-hidden /> Edit Profile
             </button>
           </ProfileDialog>
         </div>
